@@ -2,7 +2,7 @@ import unicodedata
 import pandas as pd
 import streamlit as st
 
-from config import COL_V, MAPA_GRUPOS, URLS
+from config import CATEGORIAS_DEDUCAO, COL_V, MAPA_GRUPOS, URLS
 
 
 def _clean_val(v):
@@ -48,6 +48,23 @@ def _atribuir_grupo(cat) -> str:
     return "Outros"
 
 
+def eh_deducao(categorias: pd.Series) -> pd.Series:
+    """True para categorias que são deduções dos pagamentos (impostos retidos, descontos)."""
+    alvo = {_normalizar(c) for c in CATEGORIAS_DEDUCAO}
+    return categorias.apply(_normalizar).isin(alvo)
+
+
+def _marcar_saidas(df: pd.DataFrame) -> pd.DataFrame:
+    """Deduções ficam positivas (abatem o Cash Out) e contam como saída junto das despesas."""
+    if df.empty or 'Categoria' not in df.columns or COL_V not in df.columns:
+        df['Eh_Saida'] = False
+        return df
+    ded = eh_deducao(df['Categoria'])
+    df.loc[ded, COL_V] = pd.to_numeric(df.loc[ded, COL_V], errors='coerce').abs()
+    df['Eh_Saida'] = (df[COL_V] < 0) | ded
+    return df
+
+
 @st.cache_data(ttl=600)
 def load_and_process(empresas_selecionadas: tuple):
     list_s, list_r, list_cp = [], [], []
@@ -90,6 +107,7 @@ def load_and_process(empresas_selecionadas: tuple):
         .dropna(subset=['Data de pagamento'])
         .sort_values('Data de pagamento')
     )
+    df_saidas = _marcar_saidas(df_saidas)
     df_saidas['Mes_Ano'] = df_saidas['Data de pagamento'].dt.strftime('%m/%Y')
     df_saidas['Grupo_Filtro'] = df_saidas['Categoria'].apply(_atribuir_grupo)
 

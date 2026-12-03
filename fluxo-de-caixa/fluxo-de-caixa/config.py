@@ -116,6 +116,17 @@ MAPA_GRUPOS = {
     ],
 }
 
+# Deduções dos pagamentos (vêm positivas na planilha): entram nas saídas abatendo o Cash Out
+CATEGORIAS_DEDUCAO = [
+    "IRPJ Retido sobre Pagamentos",
+    "CSLL Retido sobre Pagamentos",
+    "INSS Retido sobre Pagamentos",
+    "COFINS Retido sobre Pagamentos",
+    "ISS Retido sobre Pagamentos",
+    "PIS Retido sobre Pagamentos",
+    "Descontos Recebidos",
+]
+
 # Inverte o mapa normalizando para facilitar a busca rápida e insensível a maiúsculas/minúsculas
 DE_PARA_CATEGORIAS = {
     item.strip().upper(): grupo
