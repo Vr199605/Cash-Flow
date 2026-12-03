@@ -116,6 +116,17 @@ MAPA_GRUPOS = {
     ],
 }
 
+# Categorias que vêm POSITIVAS na planilha, mas devem entrar NEGATIVAS no fluxo de caixa
+CATEGORIAS_FORCAR_NEGATIVO = [
+    "IRPJ Retido sobre Pagamentos",
+    "CSLL Retido sobre Pagamentos",
+    "INSS Retido sobre Pagamentos",
+    "COFINS Retido sobre Pagamentos",
+    "ISS Retido sobre Pagamentos",
+    "PIS Retido sobre Pagamentos",
+    "Descontos Recebidos",
+]
+
 # Inverte o mapa normalizando para facilitar a busca rápida e insensível a maiúsculas/minúsculas
 DE_PARA_CATEGORIAS = {
     item.strip().upper(): grupo

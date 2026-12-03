@@ -2,7 +2,7 @@ import unicodedata
 import pandas as pd
 import streamlit as st
 
-from config import COL_V, MAPA_GRUPOS, URLS
+from config import CATEGORIAS_FORCAR_NEGATIVO, COL_V, MAPA_GRUPOS, URLS
 
 
 def _clean_val(v):
@@ -48,6 +48,16 @@ def _atribuir_grupo(cat) -> str:
     return "Outros"
 
 
+def _forcar_negativo(df: pd.DataFrame) -> pd.DataFrame:
+    """Garante valor negativo para as categorias que vêm positivas na planilha."""
+    if df.empty or 'Categoria' not in df.columns or COL_V not in df.columns:
+        return df
+    alvo = {_normalizar(c) for c in CATEGORIAS_FORCAR_NEGATIVO}
+    mask = df['Categoria'].apply(_normalizar).isin(alvo)
+    df.loc[mask, COL_V] = -pd.to_numeric(df.loc[mask, COL_V], errors='coerce').abs()
+    return df
+
+
 @st.cache_data(ttl=600)
 def load_and_process(empresas_selecionadas: tuple):
     list_s, list_r, list_cp = [], [], []
@@ -90,6 +100,7 @@ def load_and_process(empresas_selecionadas: tuple):
         .dropna(subset=['Data de pagamento'])
         .sort_values('Data de pagamento')
     )
+    df_saidas = _forcar_negativo(df_saidas)
     df_saidas['Mes_Ano'] = df_saidas['Data de pagamento'].dt.strftime('%m/%Y')
     df_saidas['Grupo_Filtro'] = df_saidas['Categoria'].apply(_atribuir_grupo)
 
@@ -98,7 +109,7 @@ def load_and_process(empresas_selecionadas: tuple):
     )
     df_rec['Mes_Ano'] = df_rec['Data de pagamento'].dt.strftime('%m/%Y')
 
-    df_cp_all = pd.concat(list_cp, ignore_index=True)
+    df_cp_all = _forcar_negativo(pd.concat(list_cp, ignore_index=True))
     df_cp_all['Mes_Ano'] = df_cp_all['Data de pagamento'].dt.strftime('%m/%Y')
     df_cp_all['Grupo_Filtro'] = df_cp_all['Categoria'].apply(_atribuir_grupo)
 
