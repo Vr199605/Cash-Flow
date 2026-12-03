@@ -116,8 +116,8 @@ MAPA_GRUPOS = {
     ],
 }
 
-# Categorias que vêm POSITIVAS na planilha, mas devem entrar NEGATIVAS no fluxo de caixa
-CATEGORIAS_FORCAR_NEGATIVO = [
+# Deduções dos pagamentos (vêm positivas na planilha): entram nas saídas abatendo o Cash Out
+CATEGORIAS_DEDUCAO = [
     "IRPJ Retido sobre Pagamentos",
     "CSLL Retido sobre Pagamentos",
     "INSS Retido sobre Pagamentos",

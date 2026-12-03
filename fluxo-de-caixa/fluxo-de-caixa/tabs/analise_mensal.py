@@ -9,7 +9,7 @@ def render(df, df_rec, meses_sel: list):
     st.markdown(f"### Análise Financeira: {label}")
 
     v_ent = df_rec[COL_V].sum()
-    v_sai = abs(df[df[COL_V] < 0][COL_V].sum())
+    v_sai = abs(df[df['Eh_Saida']][COL_V].sum())
     resultado = v_ent - v_sai
     cor = "#FF4B4B" if resultado < 0 else "#00D1FF"
 

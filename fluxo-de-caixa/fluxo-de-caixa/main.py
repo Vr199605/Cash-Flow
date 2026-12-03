@@ -11,7 +11,7 @@ if not check_password():
 # Importações após autenticação
 import io  # noqa: E402
 from config import COL_V, CSS, format_brl
-from data import load_and_process
+from data import eh_deducao, load_and_process
 from pdf_report import gerar_pdf_perfeito
 from tabs import (
     analise_mensal,
@@ -58,7 +58,9 @@ with st.sidebar:
 
     if somar_contas_pagar:
         df_cp_temp = df_cp_raw.copy()
-        df_cp_temp[COL_V] = df_cp_temp[COL_V].apply(lambda x: -abs(x))
+        ded_cp = eh_deducao(df_cp_temp['Categoria'])
+        df_cp_temp[COL_V] = df_cp_temp[COL_V].abs().where(ded_cp, -df_cp_temp[COL_V].abs())
+        df_cp_temp['Eh_Saida'] = True
         df_raw = pd.concat([df_raw, df_cp_temp], ignore_index=True)
 
     # Lógica de Períodos (Checkboxes)
@@ -99,7 +101,7 @@ with st.sidebar:
     st.write("---")
     st.markdown("### 📄 Exportação")
     if meses_sel:
-        df_pdf_sai = df_raw[(df_raw['Mes_Ano'].isin(meses_sel)) & (df_raw[COL_V] < 0)]
+        df_pdf_sai = df_raw[(df_raw['Mes_Ano'].isin(meses_sel)) & (df_raw['Eh_Saida'])]
         df_pdf_rec = df_rec_raw[df_rec_raw['Mes_Ano'].isin(meses_sel)]
         pdf_data = gerar_pdf_perfeito(df_pdf_sai, df_pdf_rec, meses_sel, empresas_selecionadas)
         st.download_button(
@@ -125,7 +127,7 @@ df_rec = df_rec_raw.copy()
 if meses_sel:
     df_rec = df_rec[df_rec['Mes_Ano'].isin(meses_sel)]
 
-saidas_df = df[df[COL_V] < 0]
+saidas_df = df[df['Eh_Saida']]
 
 # ATUALIZAÇÃO: Aplicando Grupos e Categorias também ao Contas a Pagar
 df_cp_f = df_cp_raw.copy()
@@ -160,7 +162,7 @@ total_saidas = saidas_df[COL_V].sum()
 cols_m = st.columns(len(grupos_sel) + 1)
 cols_m[0].metric("CASH OUT TOTAL", format_brl(abs(total_saidas)))
 for i, grupo in enumerate(grupos_sel):
-    val = df[(df['Grupo_Filtro'] == grupo) & (df[COL_V] < 0)][COL_V].sum()
+    val = df[(df['Grupo_Filtro'] == grupo) & (df['Eh_Saida'])][COL_V].sum()
     cols_m[i + 1].metric(grupo.upper(), format_brl(abs(val)))
 
 st.write("")

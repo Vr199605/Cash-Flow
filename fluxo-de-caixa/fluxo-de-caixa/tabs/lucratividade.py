@@ -6,7 +6,7 @@ from config import COL_V, format_brl
 def render(df, df_rec, saidas_df):
     st.subheader("INDICADORES DE LUCRATIVIDADE")
 
-    lucro = df_rec[COL_V].sum() - abs(df[df[COL_V] < 0][COL_V].sum())
+    lucro = df_rec[COL_V].sum() - abs(df[df['Eh_Saida']][COL_V].sum())
     cor = "#FF4B4B" if lucro < 0 else "#00D1FF"
 
     st.markdown("##### LUCRO LÍQUIDO (CAIXA)")

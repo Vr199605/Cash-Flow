@@ -38,7 +38,7 @@ def render(df_raw, df_depara_raw, meses_sel: list, empresas_selecionadas: list):
 
 
 
-    df_globus = df_raw[(df_raw['Empresa'] == "Globus") & (df_raw[COL_V] < 0)].copy()
+    df_globus = df_raw[(df_raw['Empresa'] == "Globus") & (df_raw['Eh_Saida'])].copy()
 
     if meses_sel:
 
