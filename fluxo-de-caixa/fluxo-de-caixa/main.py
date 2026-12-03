@@ -200,7 +200,7 @@ with tab4:
 with tab5:
     contas_pagar.render(df_cp_f, meses_sel, empresas_selecionadas)
 with tab6:
-    analise_mensal.render(df, df_rec, meses_sel)
+    analise_mensal.render(df, df_rec, meses_sel, df_raw, df_rec_raw)
 with tab7:
     storytelling.render(df, df_rec, df, saidas_df, meses_sel)
 with tab8:
